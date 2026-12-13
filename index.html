@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบยืม-คืนอุปกรณ์กีฬา</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, Tahoma, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 24px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+h1 {
+    font-size: 25px;
+    margin-top: 0;
+}
+
+.subtitle {
+    color: #64748b;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+th {
+    background: #f8fafc;
+    color: #475569;
+}
+
+th:nth-child(1) { width: 8%; }
+th:nth-child(2) { width: 23%; }
+th:nth-child(3) { width: 22%; }
+th:nth-child(4) { width: 17%; }
+th:nth-child(5) { width: 30%; }
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.borrowed {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.returned {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.unknown {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.error {
+    display: none;
+    margin: 15px 0;
+    padding: 15px;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font-size: 14px;
+}
+
+.loading, .empty {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+}
+
+.count {
+    color: #64748b;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 14px;
+        margin: 5px auto;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    th, td {
+        padding: 9px 5px;
+        font-size: 12px;
+    }
+
+    th:nth-child(1) { width: 8%; }
+    th:nth-child(2) { width: 22%; }
+    th:nth-child(3) { width: 20%; }
+    th:nth-child(4) { width: 17%; }
+    th:nth-child(5) { width: 33%; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🏀 ระบบยืม-คืนอุปกรณ์กีฬา</h1>
+    <p class="subtitle">รายการยืมอุปกรณ์กีฬาทั้งหมด</p>
+
+    <div class="toolbar">
+        <span class="count" id="count">
+            กำลังโหลดข้อมูล...
+        </span>
+
+        <button id="refreshBtn" onclick="loadData()">
+            ↻ โหลดข้อมูลใหม่
+        </button>
+    </div>
+
+    <!-- แผงแสดง Error -->
+    <div id="errorBox" class="error" role="alert"></div>
+
+    <!-- ตารางรายการยืม -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>อุปกรณ์</th>
+                    <th>ผู้ยืม</th>
+                    <th>สถานะ</th>
+                    <th>วันที่ยืม</th>
+                </tr>
+            </thead>
+
+            <tbody id="borrowList">
+                <tr>
+                    <td colspan="5" class="loading">
+                        กำลังโหลดข้อมูล...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+
+// =====================================
+// 1. ตั้งค่า Supabase
+// =====================================
+
+const SUPABASE_URL =
+    "https://ysfvpqlyfdkpedzmhklt.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_eGZKypM_0mAJDnTPWWrAjg_gYouBM3p";
+
+const API_URL =
+    SUPABASE_URL + "/rest/v1/borrow";
+
+const PAGE_SIZE = 1000;
+
+
+// =====================================
+// 2. โหลดข้อมูลจาก Supabase
+// =====================================
+
+async function loadData() {
+
+    const list = document.getElementById("borrowList");
+    const errorBox = document.getElementById("errorBox");
+    const count = document.getElementById("count");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    errorBox.style.display = "none";
+    errorBox.textContent = "";
+
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "กำลังโหลด...";
+
+    list.innerHTML = `
+        <tr>
+            <td colspan="5" class="loading">
+                กำลังโหลดข้อมูล...
+            </td>
+        </tr>
+    `;
+
+    count.textContent = "กำลังโหลดข้อมูล...";
+
+    try {
+
+        let allData = [];
+        let offset = 0;
+
+        // โหลดข้อมูลทีละ 1,000 รายการ
+        // จนกว่าจะได้ข้อมูลครบทั้งหมด
+
+        while (true) {
+
+            const url = new URL(API_URL);
+
+            url.searchParams.set(
+                "select",
+                "id,item,borrower,status,created_at"
+            );
+
+            url.searchParams.set(
+                "order",
+                "created_at.desc"
+            );
+
+            url.searchParams.set(
+                "limit",
+                PAGE_SIZE
+            );
+
+            url.searchParams.set(
+                "offset",
+                offset
+            );
+
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "apikey": SUPABASE_KEY
+                }
+            });
+
+            if (!response.ok) {
+
+                const errorText = await response.text();
+
+                throw new Error(
+                    "HTTP Status: " + response.status +
+                    "\nรายละเอียด: " + errorText
+                );
+            }
+
+            const data = await response.json();
+
+            allData = allData.concat(data);
+
+            if (data.length < PAGE_SIZE) {
+                break;
+            }
+
+            offset += PAGE_SIZE;
+        }
+
+        // แสดงข้อมูล
+        renderData(allData);
+
+        count.textContent =
+            "พบข้อมูลทั้งหมด " + allData.length + " รายการ";
+
+    } catch (error) {
+
+        console.error("Supabase Error:", error);
+
+        errorBox.style.display = "block";
+
+        errorBox.textContent =
+            "❌ เกิดข้อผิดพลาดในการโหลดข้อมูล\n\n" +
+            error.message +
+            "\n\nกรุณาตรวจสอบ URL, API Key, ชื่อตาราง " +
+            "และสิทธิ์การอ่านข้อมูล (RLS)";
+
+        count.textContent = "โหลดข้อมูลไม่สำเร็จ";
+
+        list.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty">
+                    ไม่สามารถแสดงข้อมูลได้
+                </td>
+            </tr>
+        `;
+
+    } finally {
+
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "↻ โหลดข้อมูลใหม่";
+
+    }
+}
+
+
+// =====================================
+// 3. แสดงข้อมูลในตาราง
+// =====================================
+
+function renderData(data) {
+
+    const list = document.getElementById("borrowList");
+
+    list.replaceChildren();
+
+    if (data.length === 0) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.className = "empty";
+        cell.textContent = "ยังไม่มีรายการยืมอุปกรณ์";
+
+        row.appendChild(cell);
+        list.appendChild(row);
+
+        return;
+    }
+
+    data.forEach(item => {
+
+        const row = document.createElement("tr");
+
+        // ID
+        addCell(row, item.id);
+
+        // อุปกรณ์
+        addCell(row, item.item);
+
+        // ผู้ยืม
+        addCell(row, item.borrower);
+
+        // สถานะ
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+
+        badge.classList.add("status");
+
+        if (item.status === "คืนแล้ว") {
+            badge.classList.add("returned");
+        } else if (item.status === "ยืมอยู่") {
+            badge.classList.add("borrowed");
+        } else {
+            badge.classList.add("unknown");
+        }
+
+        badge.textContent = item.status || "-";
+
+        statusCell.appendChild(badge);
+        row.appendChild(statusCell);
+
+        // วันที่ยืม
+        const date = item.created_at
+            ? new Date(item.created_at).toLocaleString("th-TH", {
+                dateStyle: "medium",
+                timeStyle: "short"
+            })
+            : "-";
+
+        addCell(row, date);
+
+        list.appendChild(row);
+
+    });
+}
+
+
+// =====================================
+// 4. เพิ่มข้อมูลลงในเซลล์ตาราง
+// =====================================
+
+function addCell(row, value) {
+
+    const cell = document.createElement("td");
+
+    cell.textContent =
+        value === null || value === undefined
+            ? "-"
+            : String(value);
+
+    row.appendChild(cell);
+}
+
+
+// =====================================
+// 5. เริ่มทำงานเมื่อเปิดเว็บไซต์
+// =====================================
+
+loadData();
+
+</script>
+
+</body>
+</html>
