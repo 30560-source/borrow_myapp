@@ -143,6 +143,74 @@ th:nth-child(5) { width: 30%; }
     font-size: 14px;
 }
 
+/* ===== CSS เพิ่มเติมสำหรับฟอร์ม ===== */
+
+.form-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 25px 0;
+}
+
+.form-box h2 {
+    font-size: 20px;
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
+}
+
+.field-error {
+    display: block;
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 5px;
+    min-height: 18px;
+}
+
+.save-btn {
+    background: #16a34a;
+    width: 100%;
+    padding: 13px;
+    font-size: 16px;
+}
+
+.save-btn:hover {
+    background: #15803d;
+}
+
+.save-message {
+    margin-top: 12px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 600px) {
     body {
         padding: 10px;
@@ -167,6 +235,10 @@ th:nth-child(5) { width: 30%; }
     th:nth-child(3) { width: 20%; }
     th:nth-child(4) { width: 17%; }
     th:nth-child(5) { width: 33%; }
+
+    .form-box {
+        padding: 15px;
+    }
 }
 </style>
 </head>
@@ -177,6 +249,50 @@ th:nth-child(5) { width: 30%; }
 
     <h1>🏀 ระบบยืม-คืนอุปกรณ์กีฬา</h1>
     <p class="subtitle">รายการยืมอุปกรณ์กีฬาทั้งหมด</p>
+
+    <!-- ===== ฟอร์มเพิ่มข้อมูลใหม่ ===== -->
+
+    <div class="form-box">
+
+        <h2>📝 เพิ่มรายการยืมอุปกรณ์</h2>
+
+        <form id="borrowForm" novalidate>
+
+            <div class="form-group">
+                <label for="item">ของที่ยืม (item)</label>
+
+                <input
+                    type="text"
+                    id="item"
+                    placeholder="เช่น ฟุตบอล, ลูกบาสเกตบอล"
+                >
+
+                <span id="itemError" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="borrower">ผู้ยืม (borrower)</label>
+
+                <input
+                    type="text"
+                    id="borrower"
+                    placeholder="กรอกชื่อผู้ยืม"
+                >
+
+                <span id="borrowerError" class="field-error"></span>
+            </div>
+
+            <button type="submit" id="saveBtn" class="save-btn">
+                💾 บันทึกข้อมูล
+            </button>
+
+            <div id="saveMessage" class="save-message"></div>
+
+        </form>
+
+    </div>
+
+    <!-- ===== ส่วนแสดงรายการเดิม ===== -->
 
     <div class="toolbar">
         <span class="count" id="count">
@@ -219,7 +335,7 @@ th:nth-child(5) { width: 30%; }
 <script>
 
 // =====================================
-// 1. ตั้งค่า Supabase
+// 1. ตั้งค่า Supabase (ของเดิม)
 // =====================================
 
 const SUPABASE_URL =
@@ -235,7 +351,7 @@ const PAGE_SIZE = 1000;
 
 
 // =====================================
-// 2. โหลดข้อมูลจาก Supabase
+// 2. โหลดข้อมูลจาก Supabase (ของเดิม)
 // =====================================
 
 async function loadData() {
@@ -265,9 +381,6 @@ async function loadData() {
 
         let allData = [];
         let offset = 0;
-
-        // โหลดข้อมูลทีละ 1,000 รายการ
-        // จนกว่าจะได้ข้อมูลครบทั้งหมด
 
         while (true) {
 
@@ -321,7 +434,6 @@ async function loadData() {
             offset += PAGE_SIZE;
         }
 
-        // แสดงข้อมูล
         renderData(allData);
 
         count.textContent =
@@ -359,7 +471,7 @@ async function loadData() {
 
 
 // =====================================
-// 3. แสดงข้อมูลในตาราง
+// 3. แสดงข้อมูลในตาราง (ของเดิม)
 // =====================================
 
 function renderData(data) {
@@ -387,16 +499,10 @@ function renderData(data) {
 
         const row = document.createElement("tr");
 
-        // ID
         addCell(row, item.id);
-
-        // อุปกรณ์
         addCell(row, item.item);
-
-        // ผู้ยืม
         addCell(row, item.borrower);
 
-        // สถานะ
         const statusCell = document.createElement("td");
         const badge = document.createElement("span");
 
@@ -415,7 +521,6 @@ function renderData(data) {
         statusCell.appendChild(badge);
         row.appendChild(statusCell);
 
-        // วันที่ยืม
         const date = item.created_at
             ? new Date(item.created_at).toLocaleString("th-TH", {
                 dateStyle: "medium",
@@ -432,7 +537,7 @@ function renderData(data) {
 
 
 // =====================================
-// 4. เพิ่มข้อมูลลงในเซลล์ตาราง
+// 4. เพิ่มข้อมูลลงในเซลล์ตาราง (ของเดิม)
 // =====================================
 
 function addCell(row, value) {
@@ -449,7 +554,116 @@ function addCell(row, value) {
 
 
 // =====================================
-// 5. เริ่มทำงานเมื่อเปิดเว็บไซต์
+// 5. ฟังก์ชันบันทึกรายการใหม่ (เพิ่มใหม่)
+// =====================================
+
+document.getElementById("borrowForm")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const itemInput = document.getElementById("item");
+        const borrowerInput = document.getElementById("borrower");
+
+        const itemError = document.getElementById("itemError");
+        const borrowerError = document.getElementById("borrowerError");
+
+        const saveBtn = document.getElementById("saveBtn");
+        const saveMessage = document.getElementById("saveMessage");
+
+        // ล้างข้อความเตือนเดิม
+        itemError.textContent = "";
+        borrowerError.textContent = "";
+        saveMessage.textContent = "";
+
+        // อ่านและตรวจสอบข้อมูล
+        const item = itemInput.value.trim();
+        const borrower = borrowerInput.value.trim();
+
+        let valid = true;
+
+        if (item === "") {
+            itemError.textContent = "⚠️ กรุณากรอกชื่ออุปกรณ์";
+            valid = false;
+        }
+
+        if (borrower === "") {
+            borrowerError.textContent = "⚠️ กรุณากรอกชื่อผู้ยืม";
+            valid = false;
+        }
+
+        // หากข้อมูลไม่ครบ ไม่บันทึก
+        if (!valid) {
+            return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "กำลังบันทึก...";
+
+        try {
+
+            // ข้อมูลที่จะบันทึกลง Supabase
+            const newBorrow = {
+                item: item,
+                borrower: borrower,
+                status: "ยืมอยู่"
+            };
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+
+                body: JSON.stringify(newBorrow)
+            });
+
+            if (!response.ok) {
+
+                const errorText = await response.text();
+
+                throw new Error(
+                    "HTTP Status: " + response.status +
+                    "\nรายละเอียด: " + errorText
+                );
+            }
+
+            // บันทึกสำเร็จ
+            saveMessage.style.color = "#15803d";
+            saveMessage.textContent =
+                "✅ บันทึกข้อมูลเรียบร้อยแล้ว";
+
+            // ล้างฟอร์ม
+            document.getElementById("borrowForm").reset();
+
+            // โหลดรายการใหม่
+            await loadData();
+
+        } catch (error) {
+
+            console.error("Save Error:", error);
+
+            saveMessage.style.color = "#dc2626";
+
+            saveMessage.textContent =
+                "❌ บันทึกข้อมูลไม่สำเร็จ\n" +
+                error.message;
+
+        } finally {
+
+            saveBtn.disabled = false;
+            saveBtn.textContent = "💾 บันทึกข้อมูล";
+
+        }
+
+    });
+
+
+// =====================================
+// 6. เริ่มทำงานเมื่อเปิดเว็บไซต์ (ของเดิม)
 // =====================================
 
 loadData();
