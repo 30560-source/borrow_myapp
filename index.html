@@ -7,19 +7,28 @@
 <title>ระบบยืม-คืนอุปกรณ์กีฬา</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
 
 body {
-    margin: 0;
     padding: 20px;
     font-family: Arial, Tahoma, sans-serif;
     background: #f1f5f9;
     color: #1e293b;
+    overflow-x: hidden;
 }
 
 .container {
     width: 100%;
     max-width: 1100px;
+    min-width: 0;
     margin: 20px auto;
     padding: 24px;
     background: white;
@@ -27,8 +36,15 @@ body {
     box-shadow: 0 4px 15px rgba(0,0,0,0.06);
 }
 
-h1 { font-size: 25px; margin-top: 0; }
-.subtitle { color: #64748b; }
+h1 {
+    font-size: 25px;
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.subtitle {
+    color: #64748b;
+}
 
 button {
     background: #2563eb;
@@ -38,10 +54,17 @@ button {
     border-radius: 8px;
     cursor: pointer;
     font-size: 14px;
+    font-family: inherit;
 }
 
-button:hover { opacity: 0.88; }
-button:disabled { opacity: 0.6; cursor: wait; }
+button:hover {
+    opacity: 0.88;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
 
 /* แท็บ */
 
@@ -64,8 +87,13 @@ button:disabled { opacity: 0.6; cursor: wait; }
     color: white;
 }
 
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.active {
+    display: block;
+}
 
 /* ตาราง */
 
@@ -80,6 +108,7 @@ button:disabled { opacity: 0.6; cursor: wait; }
 
 .table-wrapper {
     width: 100%;
+    min-width: 0;
     overflow-x: auto;
 }
 
@@ -94,6 +123,7 @@ th, td {
     border-bottom: 1px solid #e2e8f0;
     text-align: left;
     overflow-wrap: anywhere;
+    word-break: break-word;
     font-size: 14px;
 }
 
@@ -117,9 +147,20 @@ th:nth-child(6) { width: 29%; }
     font-weight: bold;
 }
 
-.borrowed { background: #fef3c7; color: #92400e; }
-.returned { background: #dcfce7; color: #166534; }
-.unknown { background: #e2e8f0; color: #475569; }
+.borrowed {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.returned {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.unknown {
+    background: #e2e8f0;
+    color: #475569;
+}
 
 .error {
     display: none;
@@ -140,7 +181,10 @@ th:nth-child(6) { width: 29%; }
     color: #64748b;
 }
 
-.count { color: #64748b; font-size: 14px; }
+.count {
+    color: #64748b;
+    font-size: 14px;
+}
 
 /* ฟอร์มเพิ่มและแก้ไข */
 
@@ -158,7 +202,9 @@ th:nth-child(6) { width: 29%; }
     margin-bottom: 18px;
 }
 
-.form-group { margin-bottom: 16px; }
+.form-group {
+    margin-bottom: 16px;
+}
 
 .form-group label {
     display: block;
@@ -167,8 +213,11 @@ th:nth-child(6) { width: 29%; }
     font-size: 14px;
 }
 
-.form-group input, .search-field input, .search-field select {
+.form-group input,
+.search-field input,
+.search-field select {
     width: 100%;
+    min-width: 0;
     padding: 12px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
@@ -199,7 +248,9 @@ th:nth-child(6) { width: 29%; }
     font-size: 16px;
 }
 
-.save-btn:hover { background: #15803d; }
+.save-btn:hover {
+    background: #15803d;
+}
 
 .save-message {
     margin-top: 12px;
@@ -228,9 +279,17 @@ th:nth-child(6) { width: 29%; }
     white-space: nowrap;
 }
 
-.edit-btn { background: #2563eb; }
-.return-btn { background: #16a34a; }
-.delete-btn { background: #dc2626; }
+.edit-btn {
+    background: #2563eb;
+}
+
+.return-btn {
+    background: #16a34a;
+}
+
+.delete-btn {
+    background: #dc2626;
+}
 
 .return-btn:disabled {
     background: #94a3b8;
@@ -256,6 +315,10 @@ th:nth-child(6) { width: 29%; }
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+}
+
+.search-field {
+    min-width: 0;
 }
 
 .search-field label {
@@ -291,6 +354,7 @@ th:nth-child(6) { width: 29%; }
     font-size: 12px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    word-break: break-word;
     min-height: 45px;
 }
 
@@ -307,34 +371,324 @@ mark {
     border-radius: 3px;
 }
 
-@media (max-width: 600px) {
-    body { padding: 10px; }
+/* =====================================
+   รองรับ iPad และหน้าจอขนาดกลาง
+===================================== */
+
+@media (min-width: 701px) and (max-width: 1024px) {
 
     .container {
-        padding: 14px;
-        margin: 5px auto;
+        padding: 18px;
     }
-
-    h1 { font-size: 21px; }
 
     th, td {
-        padding: 9px 5px;
-        font-size: 12px;
+        padding: 10px 6px;
+        font-size: 13px;
     }
 
-    .form-box, .search-box { padding: 15px; }
+    .action-buttons {
+        gap: 4px;
+    }
 
-    .action-buttons { flex-direction: column; }
+    .action-buttons button {
+        padding: 8px 7px;
+        font-size: 11px;
+    }
 
-    .action-buttons button { width: 100%; }
+    .search-grid {
+        gap: 12px;
+    }
+}
 
-    .search-grid { grid-template-columns: 1fr; }
+/* =====================================
+   หน้าจอแคบกว่า 700px
+   เปลี่ยนตารางเป็นการ์ด
+===================================== */
 
-    .search-field.full-width { grid-column: auto; }
+@media (max-width: 700px) {
 
-    .date-range { grid-template-columns: 1fr; }
+    html, body {
+        width: 100%;
+        overflow-x: hidden;
+    }
 
-    .tab-btn { flex: 1; padding: 10px 8px; }
+    body {
+        padding: 8px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 12px;
+        margin: 5px auto;
+        border-radius: 10px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    .tabs {
+        gap: 5px;
+        margin: 16px 0;
+    }
+
+    .tab-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 12px 6px;
+        font-size: 13px;
+    }
+
+    .form-box,
+    .search-box {
+        padding: 13px;
+        margin: 15px 0;
+    }
+
+    .form-box h2,
+    .search-box h2 {
+        font-size: 18px;
+    }
+
+    .toolbar {
+        align-items: stretch;
+    }
+
+    .toolbar button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    /* ปิดการเลื่อนแนวนอน */
+
+    .table-wrapper {
+        width: 100%;
+        overflow: visible;
+    }
+
+    /* เปลี่ยนโครงสร้างตารางเป็นการ์ด */
+
+    table {
+        display: block;
+        width: 100%;
+        table-layout: auto;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    thead {
+        display: none;
+    }
+
+    tbody {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+    }
+
+    tbody tr {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        padding: 12px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 2px 7px rgba(0,0,0,0.04);
+    }
+
+    tbody td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        padding: 10px 2px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+        text-align: right;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    /* ซ่อน ID และวันที่ เพื่อให้การ์ดกระชับ */
+
+    tbody td:nth-child(1),
+    tbody td:nth-child(5) {
+        display: none;
+    }
+
+    /* ชื่ออุปกรณ์ */
+
+    tbody td:nth-child(2)::before {
+        content: "🏀 อุปกรณ์";
+        font-weight: bold;
+        color: #475569;
+        flex-shrink: 0;
+        text-align: left;
+    }
+
+    /* ชื่อผู้ยืม */
+
+    tbody td:nth-child(3)::before {
+        content: "👤 ผู้ยืม";
+        font-weight: bold;
+        color: #475569;
+        flex-shrink: 0;
+        text-align: left;
+    }
+
+    /* สถานะ */
+
+    tbody td:nth-child(4) {
+        align-items: center;
+    }
+
+    tbody td:nth-child(4)::before {
+        content: "📌 สถานะ";
+        font-weight: bold;
+        color: #475569;
+        flex-shrink: 0;
+        text-align: left;
+    }
+
+    /* ปุ่มจัดการใต้การ์ด */
+
+    tbody td:nth-child(6) {
+        display: block;
+        padding: 12px 0 0;
+        border-bottom: none;
+    }
+
+    tbody td:nth-child(6)::before {
+        content: "จัดการรายการ";
+        display: block;
+        font-weight: bold;
+        color: #475569;
+        margin-bottom: 9px;
+        text-align: left;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        width: 100%;
+    }
+
+    .action-buttons button {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 8px 4px;
+        font-size: 12px;
+        line-height: 1.3;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* แถว loading และ empty */
+
+    tbody tr:has(.loading),
+    tbody tr:has(.empty) {
+        padding: 0;
+        box-shadow: none;
+        border: none;
+        background: transparent;
+    }
+
+    tbody td.loading,
+    tbody td.empty {
+        display: block;
+        width: 100%;
+        padding: 25px 10px;
+        text-align: center;
+        border: none;
+    }
+
+    tbody td.loading::before,
+    tbody td.empty::before {
+        content: none;
+    }
+
+    /* ฟอร์มค้นหา */
+
+    .search-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+    }
+
+    .search-field {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .search-field.full-width {
+        grid-column: auto;
+    }
+
+    .date-range {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .search-command {
+        font-size: 11px;
+    }
+
+    .count {
+        overflow-wrap: anywhere;
+    }
+
+    .error {
+        font-size: 13px;
+    }
+}
+
+/* =====================================
+   หน้าจอเล็กมาก เช่น Split View แคบ
+===================================== */
+
+@media (max-width: 380px) {
+
+    body {
+        padding: 5px;
+    }
+
+    .container {
+        padding: 9px;
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons button {
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    tbody tr {
+        padding: 10px;
+    }
+
+    tbody td {
+        font-size: 13px;
+    }
+
+    .tab-btn {
+        font-size: 12px;
+    }
 }
 </style>
 </head>
@@ -595,13 +949,9 @@ function buildSearchUrl() {
 
     const status = document.getElementById("searchStatus").value;
 
-    // ค้นหาชื่ออุปกรณ์ด้วย ilike
-
     if (item !== "") {
         url.searchParams.set("item", "ilike.*" + item + "*");
     }
-
-    // ค้นหาชื่อผู้ยืมด้วย ilike
 
     if (borrower !== "") {
         url.searchParams.set(
@@ -609,8 +959,6 @@ function buildSearchUrl() {
             "ilike.*" + borrower + "*"
         );
     }
-
-    // กรองวันที่เริ่มต้นจาก created_at
 
     if (dateFrom !== "") {
 
@@ -621,9 +969,6 @@ function buildSearchUrl() {
             "gte." + startDate.toISOString()
         );
     }
-
-    // วันที่สิ้นสุดใช้ lt ของวันถัดไป
-    // เพื่อให้รวมข้อมูลตลอดทั้งวันที่เลือก
 
     if (dateTo !== "") {
 
@@ -637,9 +982,6 @@ function buildSearchUrl() {
         );
 
         const endFilter = "lt." + nextDay.toISOString();
-
-        // หากมีเงื่อนไข created_at จากวันเริ่มต้นอยู่แล้ว
-        // ใช้ and เพื่อส่งเงื่อนไขวันที่ทั้งสองด้าน
 
         if (dateFrom !== "") {
 
@@ -659,8 +1001,6 @@ function buildSearchUrl() {
 
         }
     }
-
-    // กรองสถานะ
 
     if (status !== "") {
         url.searchParams.set("status", "eq." + status);
@@ -682,9 +1022,6 @@ function scheduleSearch() {
         searchData();
     }, 300);
 }
-
-
-// ผูกเหตุการณ์กับช่องค้นหาทุกช่อง
 
 [
     "searchItem",
@@ -721,8 +1058,6 @@ async function searchData() {
         item: document.getElementById("searchItem").value.trim(),
         borrower: document.getElementById("searchBorrower").value.trim()
     };
-
-    // แสดงคำสั่ง GET ที่จะส่งไปยังฐานข้อมูล
 
     command.textContent = "GET " + url.toString();
 
@@ -966,13 +1301,9 @@ function addHighlightedText(cell, text, keyword) {
 
     while (index !== -1) {
 
-        // ข้อความก่อนคำที่ตรงกัน
-
         cell.appendChild(
             document.createTextNode(value.slice(start, index))
         );
-
-        // ส่วนที่ตรงกัน
 
         const mark = document.createElement("mark");
 
@@ -987,8 +1318,6 @@ function addHighlightedText(cell, text, keyword) {
 
         index = lowerValue.indexOf(lowerKeyword, start);
     }
-
-    // ข้อความส่วนที่เหลือ
 
     cell.appendChild(
         document.createTextNode(value.slice(start))
@@ -1030,8 +1359,6 @@ function renderData(data, isSearch = false) {
 
         addCell(row, item.id);
 
-        // อุปกรณ์ พร้อมไฮไลต์
-
         const itemCell = document.createElement("td");
 
         addHighlightedText(
@@ -1042,8 +1369,6 @@ function renderData(data, isSearch = false) {
 
         row.appendChild(itemCell);
 
-        // ผู้ยืม พร้อมไฮไลต์
-
         const borrowerCell = document.createElement("td");
 
         addHighlightedText(
@@ -1053,8 +1378,6 @@ function renderData(data, isSearch = false) {
         );
 
         row.appendChild(borrowerCell);
-
-        // สถานะ
 
         const statusCell = document.createElement("td");
         const badge = document.createElement("span");
@@ -1074,8 +1397,6 @@ function renderData(data, isSearch = false) {
         statusCell.appendChild(badge);
         row.appendChild(statusCell);
 
-        // วันที่ยืม
-
         const date = item.created_at
             ? new Date(item.created_at).toLocaleString("th-TH", {
                 dateStyle: "medium",
@@ -1084,8 +1405,6 @@ function renderData(data, isSearch = false) {
             : "-";
 
         addCell(row, date);
-
-        // ปุ่มจัดการ
 
         const actionCell = document.createElement("td");
         const actions = document.createElement("div");
